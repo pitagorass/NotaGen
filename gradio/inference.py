@@ -108,6 +108,7 @@ def rest_unreduce(abc_lines):
 
     part_symbol_list = []
     voice_group_list = []
+    existed_voices = []  # no %%score line (e.g. chamber pieces with a key/meter prefix)
     for line in metadata_lines:
         if line.startswith('%%score'):
             for round_bracket_match in re.findall(r'\((.*?)\)', line):
@@ -185,6 +186,9 @@ def rest_unreduce(abc_lines):
     return unreduced_lines
 
 
+MAX_ATTEMPTS = 8  # a failing piece used to restart forever
+
+
 def inference_patch(period, composer, instrumentation, prefix_lines=None):
 
     prompt_lines=[
@@ -195,7 +199,7 @@ def inference_patch(period, composer, instrumentation, prefix_lines=None):
     if prefix_lines:
         prompt_lines += [line if line.endswith('\n') else line + '\n' for line in prefix_lines]
 
-    while True:
+    for attempt in range(MAX_ATTEMPTS):
 
         failure_flag = False
 
@@ -316,6 +320,10 @@ def inference_patch(period, composer, instrumentation, prefix_lines=None):
 
         
 
+
+
+    print(f'No valid piece after {MAX_ATTEMPTS} attempts')
+    return None
 
 
 if __name__ == '__main__':

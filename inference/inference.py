@@ -57,6 +57,7 @@ def rest_unreduce(abc_lines):
 
     part_symbol_list = []
     voice_group_list = []
+    existed_voices = []  # no %%score line (e.g. chamber pieces with a key/meter prefix)
     for line in metadata_lines:
         if line.startswith('%%score'):
             for round_bracket_match in re.findall(r'\((.*?)\)', line):
